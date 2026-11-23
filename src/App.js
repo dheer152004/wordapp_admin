@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Link, NavLink, Navigate } from 'react-router-dom';
 import {
   Award,
@@ -41,23 +41,42 @@ import AppVersions from './components/AppVersions';
 import UserSessions from './components/UserSessions';
 import UserRequestCategories from './components/UserRequestCategories';
 import Badges from './components/Badges';
+import GlobalSearch from './components/GlobalSearch';
 import { invalidateCategoryCache } from './services/categoryService';
 import { invalidateWordCache } from './services/wordCacheService';
+import { getAdminProfile, getAccessToken, logout, restoreSession } from './services/authService';
 import './App.css';
 
 function App() {
-  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [token, setToken] = useState(null);
   const [user, setUser] = useState(null);
+  const [isRestoring, setIsRestoring] = useState(true);
 
-  const handleLogin = (userData) => {
-    setToken(userData.token);
-    setUser(userData);
+  useEffect(() => {
+    let active = true;
+    restoreSession().then((profile) => {
+      if (!active) return;
+      setToken(profile ? getAccessToken() : null);
+      setUser(profile || getAdminProfile());
+      setIsRestoring(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const handleLogin = (profile) => {
+    setToken(getAccessToken());
+    setUser(profile);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setUser(null);
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch {
+      window.alert('The local session was cleared, but the server could not confirm logout.');
+    } finally {
+      setToken(null);
+      setUser(null);
+    }
   };
 
   const handleRefresh = () => {
@@ -106,7 +125,7 @@ function App() {
         <div className={token ? 'app-main' : 'app-main app-main-auth'}>
           {token && (
             <header className="topbar">
-              <div className="search-shell">⌕ <span>Search words, categories, or anything...</span></div>
+              <GlobalSearch />
               <div className="topbar-actions">
                 <button
                   type="button"
@@ -123,8 +142,9 @@ function App() {
             </header>
           )}
           <main className="container">
+          {isRestoring ? <div role="status">Restoring admin session...</div> : (
           <Routes>
-            <Route path="/login" element={<Login onLogin={handleLogin} />} />
+            <Route path="/login" element={token ? <Navigate to="/dashboard" /> : <Login onLogin={handleLogin} />} />
             <Route path="/dashboard" element={token ? <Dashboard /> : <Navigate to="/login" />} />
             <Route path="/" element={token ? <Categories /> : <Navigate to="/login" />} />
             <Route path="/users" element={token ? <Users /> : <Navigate to="/login" />} />
@@ -147,6 +167,7 @@ function App() {
             <Route path="/profile-test" element={token ? <ProfileTest /> : <Navigate to="/login" />} />
             <Route path="*" element={<Navigate to={token ? "/dashboard" : "/login"} />} />
           </Routes>
+          )}
           </main>
         </div>
       </div>

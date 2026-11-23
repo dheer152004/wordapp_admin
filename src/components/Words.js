@@ -244,6 +244,7 @@ function Words() {
   const [formData, setFormData] = useState(() => createEmptyFormData());
   const handledCategoryNavigation = useRef(null);
   const handledDraftNavigation = useRef(null);
+  const handledSearchNavigation = useRef(null);
   const [selectionPresets, setSelectionPresets] = usePersistentState('wordgame.words.selectionPresets', []);
   const [selectionPresetName, setSelectionPresetName] = useState('');
   const [selectedSelectionPresetId, setSelectedSelectionPresetId] = useState('');
@@ -1060,7 +1061,7 @@ function Words() {
     }
   };
 
-  const handleView = async (id) => {
+  const handleView = useCallback(async (id) => {
     setViewLoading(true);
     setShowViewModal(true);
     setViewWord(null);
@@ -1131,7 +1132,14 @@ function Words() {
     } finally {
       setViewLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const wordId = location.state?.searchWordId;
+    if (wordId == null || handledSearchNavigation.current === location.key) return;
+    handledSearchNavigation.current = location.key;
+    handleView(wordId);
+  }, [handleView, location.key, location.state]);
 
   const stepProgress = [
     Boolean(formData.languageId && formData.word.trim() && formData.meaning.trim() && formData.categoryIds.length),

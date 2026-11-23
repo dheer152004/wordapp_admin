@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import api from '../services/api';
 import { usePersistentState } from '../hooks/usePersistentState';
@@ -431,6 +431,7 @@ function ImageEditor({ file, onConfirm, onCancel }) {
 // ── Main Categories Component ───────────────────────────────────────────────
 function Categories() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [categories, setCategories] = useState([]);
   const [categoryPagination, setCategoryPagination] = useState({
     currentPage: 0,
@@ -468,6 +469,7 @@ function Categories() {
 
   const dropZoneRef = useRef(null);
   const fileInputRef = useRef(null);
+  const handledSearchNavigation = useRef(null);
 
   // Fetch categories
   const fetchCategories = useCallback(async (page = currentPage) => {
@@ -509,6 +511,13 @@ function Categories() {
     fetchCategories();
     fetchGenres();
   }, [fetchCategories, fetchGenres]);
+
+  useEffect(() => {
+    const category = location.state?.searchCategory;
+    if (!category || handledSearchNavigation.current === location.key) return;
+    handledSearchNavigation.current = location.key;
+    setViewingCategory(category);
+  }, [location.key, location.state]);
 
   // Clipboard paste
   useEffect(() => {

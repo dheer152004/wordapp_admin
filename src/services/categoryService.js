@@ -54,7 +54,7 @@ export const fetchAdminCategories = async () => {
   return categories;
 };
 
-export const searchCategories = async (query, page = 0, size = 10) => {
+export const searchCategoriesPage = async (query, page = 0, size = 10) => {
   const cacheKey = `search.${encodeURIComponent(query.trim().toLocaleLowerCase())}.${page}.${size}`;
   const responseData = await getCachedApiResponse(cacheKey, async () => {
     const response = await api.get('/categories/search', {
@@ -62,7 +62,20 @@ export const searchCategories = async (query, page = 0, size = 10) => {
     });
     return response.data;
   });
-  return extractCategoryList(responseData) || [];
+  const categories = extractCategoryList(responseData);
+  if (!categories) throw new Error('Unexpected response while searching categories');
+  const metadata = getPaginationMetadata(responseData);
+  const totalPages = Number(metadata.totalPages);
+  const totalCategories = Number(metadata.totalCategories ?? metadata.totalElements);
+
+  return {
+    categories,
+    totalPages: Number.isFinite(totalPages) && totalPages > 0
+      ? totalPages
+      : Number.isFinite(totalCategories) && totalCategories > 0
+        ? Math.ceil(totalCategories / size)
+        : 1,
+  };
 };
 
 const getPaginationMetadata = (data) => {
@@ -76,6 +89,10 @@ const getPaginationMetadata = (data) => {
     || value.pageSize != null
   )) || candidates[0] || {};
 };
+
+export const searchCategories = async (query, page = 0, size = 10) => (
+  (await searchCategoriesPage(query, page, size)).categories
+);
 
 export const fetchCategoryPage = async (page = 0) => {
   const responseData = await getCachedApiResponse(`page.${page}`, async () => {
