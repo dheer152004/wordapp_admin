@@ -24,6 +24,7 @@
 .user-request-status.created { background: #e7f5f1; color: #147d73; }
 .user-request-actions { text-align: right !important; }
 .user-request-mail { color: var(--blue); margin-right: 6px; }
+.user-request-mail.action-icon-button { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .user-request-created { border-color: #b7d6c9; color: #147d73; }
 @media (max-width: 620px) {
   .user-request-categories-header { align-items: flex-start; flex-direction: column; }

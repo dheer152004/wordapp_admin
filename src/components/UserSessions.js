@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Ban, ChevronLeft, ChevronRight, ChevronsRight, RefreshCw } from 'lucide-react';
+import { Ban, ChevronLeft, ChevronRight, ChevronsRight, LoaderCircle, RefreshCw } from 'lucide-react';
 import api from '../services/api';
 import ActionIconButton from './ActionIconButton';
 import './UserSessions.css';
@@ -169,14 +169,13 @@ function UserSessions() {
           {selectedActiveCount > 0 && ` · ${selectedActiveCount} selected on this page`}
         </span>
         <div className="user-sessions-toolbar-actions">
-          <button
-            className="user-sessions-bulk-revoke"
+          <ActionIconButton
+            icon={bulkRevoking ? LoaderCircle : Ban}
+            label={bulkRevoking ? 'Revoking selected sessions' : `Revoke selected${selectedActiveCount ? ` (${selectedActiveCount})` : ''}`}
+            className="action-icon-button-danger"
             disabled={loading || bulkRevoking || revokingId !== null || selectedActiveCount === 0}
             onClick={revokeSelectedSessions}
-            type="button"
-          >
-            {bulkRevoking ? 'Revoking...' : `Revoke selected${selectedActiveCount ? ` (${selectedActiveCount})` : ''}`}
-          </button>
+          />
           <ActionIconButton icon={RefreshCw} label="Refresh sessions" disabled={loading || bulkRevoking} onClick={loadSessions} />
         </div>
       </div>

@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowDownUp } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 
 const badgeTypes = [
   'QUIZ',
@@ -225,7 +227,7 @@ function Badges() {
             <h3 style={{ margin: 0 }}>Existing badges</h3>
             <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: 13 }}>{sortedBadges.length} badge{sortedBadges.length === 1 ? '' : 's'} found</p>
           </div>
-          <button onClick={rebalanceBadges} style={secondaryButtonStyle}>Rebalance order</button>
+          <ActionIconButton icon={ArrowDownUp} label="Rebalance badge order" onClick={rebalanceBadges} />
         </div>
 
         {loading ? <div>Loading...</div> : null}

@@ -11,7 +11,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { Alert, CircularProgress, Snackbar } from '@mui/material';
-import { Code, Eye, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowDownUp, Code, Eye, LoaderCircle, Pencil, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { Link, useLocation } from 'react-router-dom';
 import { useWordReorder } from '../hooks/useWordReorder';
@@ -1170,9 +1170,7 @@ function Words() {
           </select>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button className="btn btn-info" onClick={handleRebalance} disabled={loading}>
-            {loading ? 'Rebalancing…' : 'Rebalance Orders'}
-          </button>
+          <ActionIconButton icon={loading ? LoaderCircle : ArrowDownUp} label={loading ? 'Rebalancing word order' : 'Rebalance word order'} onClick={handleRebalance} disabled={loading} />
           <button className="btn btn-primary words-add-button" onClick={() => {
             setEditingWord(null);
             setActiveDraftId(null);
