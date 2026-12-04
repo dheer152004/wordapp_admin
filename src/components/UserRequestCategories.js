@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Check, Mail, RefreshCw } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 import './UserRequestCategories.css';
 
 function UserRequestCategories() {
@@ -65,9 +67,7 @@ function UserRequestCategories() {
           <h1>User request categories</h1>
           <p>Review category suggestions and let users know when their request is created.</p>
         </div>
-        <button className="user-request-refresh" disabled={loading} onClick={loadRequests} type="button">
-          {loading ? 'Loading...' : 'Refresh'}
-        </button>
+        <ActionIconButton icon={RefreshCw} label="Refresh user requests" disabled={loading} onClick={loadRequests} />
       </header>
 
       {error && <div className="user-request-feedback error" role="alert">{error}</div>}
@@ -105,19 +105,18 @@ function UserRequestCategories() {
                 <td>{request.resolvedAt || '—'}</td>
                 <td className="user-request-actions">
                   {request.email && (
-                    <a className="user-request-mail" href={createMailLink(request)}>
-                      Send mail
+                    <a className="user-request-mail action-icon-button" href={createMailLink(request)} aria-label="Send mail" title="Send mail">
+                      <Mail size={16} aria-hidden="true" />
                     </a>
                   )}
                   {request.status === 'PENDING' && (
-                    <button
-                      className="user-request-created"
+                    <ActionIconButton
+                      icon={Check}
+                      label="Mark category as created"
+                      className="action-icon-button-primary"
                       disabled={creatingId === request.id}
                       onClick={() => markCreated(request)}
-                      type="button"
-                    >
-                      {creatingId === request.id ? 'Updating...' : 'Mark created'}
-                    </button>
+                    />
                   )}
                 </td>
               </tr>

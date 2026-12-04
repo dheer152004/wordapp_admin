@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
+import ActionIconButton from './ActionIconButton';
 import api from '../services/api';
 
 export default function UserConsents({ userId, onClose }) {
@@ -41,9 +43,7 @@ export default function UserConsents({ userId, onClose }) {
       <div style={{ width: '90%', maxWidth: 760, background: '#fff', borderRadius: 8, padding: 16, maxHeight: '85vh', overflow: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <h3 style={{ margin: 0 }}>User {userId} — Consents</h3>
-          <div>
-            <button onClick={onClose} style={{ marginLeft: 8 }}>Close</button>
-          </div>
+          <ActionIconButton icon={X} label="Close user consents" onClick={onClose} />
         </div>
 
         {loading ? (

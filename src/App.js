@@ -42,6 +42,7 @@ import UserSessions from './components/UserSessions';
 import UserRequestCategories from './components/UserRequestCategories';
 import Badges from './components/Badges';
 import GlobalSearch from './components/GlobalSearch';
+import ActionIconButton from './components/ActionIconButton';
 import { invalidateCategoryCache } from './services/categoryService';
 import { invalidateWordCache } from './services/wordCacheService';
 import { getAdminProfile, getAccessToken, logout, restoreSession } from './services/authService';
@@ -127,16 +128,7 @@ function App() {
             <header className="topbar">
               <GlobalSearch />
               <div className="topbar-actions">
-                <button
-                  type="button"
-                  className="topbar-refresh"
-                  onClick={handleRefresh}
-                  aria-label="Refresh saved API data and images"
-                  title="Clear saved API data and reload"
-                >
-                  <span aria-hidden="true">↻</span>
-                  Refresh
-                </button>
+                <ActionIconButton icon={RefreshCw} label="Clear saved API data and reload" className="topbar-refresh" onClick={handleRefresh} />
                 <div className="topbar-user"><span className="notification">♧</span><span className="user-avatar">{(user?.displayName || user?.username || 'A').slice(0, 1).toUpperCase()}</span><span>{user?.displayName || user?.username || 'Admin'}<small>Admin</small></span>⌄</div>
               </div>
             </header>

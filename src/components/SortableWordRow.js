@@ -1,8 +1,9 @@
 import React, { memo } from 'react';
+import { Eye, GripVertical, Pencil, Trash2 } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { IconButton, CircularProgress } from '@mui/material';
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import ActionIconButton from './ActionIconButton';
 
 const SortableWordRow = memo(function SortableWordRow({
   word,
@@ -56,22 +57,17 @@ const SortableWordRow = memo(function SortableWordRow({
           <IconButton
             size="small"
             aria-label="Reorder word"
+            title="Reorder word"
             {...attributes}
             {...listeners}
             disabled={isReordering}
             sx={{ cursor: isReordering ? 'not-allowed' : 'grab' }}
           >
-            {isPending ? <CircularProgress size={16} /> : <DragIndicatorIcon fontSize="small" />}
+            {isPending ? <CircularProgress size={16} /> : <GripVertical size={18} aria-hidden="true" />}
           </IconButton>
-          <button className="btn btn-sm btn-primary" onClick={() => onEdit(word)}>
-            Edit
-          </button>
-          <button className="btn btn-sm btn-info" style={{ marginLeft: 4 }} onClick={() => onView(word.id)}>
-            View
-          </button>
-          <button className="btn btn-sm btn-danger" onClick={() => onDelete(word.id)}>
-            Delete
-          </button>
+          <ActionIconButton icon={Pencil} label="Edit word" className="action-icon-button-primary" onClick={() => onEdit(word)} />
+          <ActionIconButton icon={Eye} label="View word" onClick={() => onView(word.id)} />
+          <ActionIconButton icon={Trash2} label="Delete word" className="action-icon-button-danger" onClick={() => onDelete(word.id)} />
         </div>
       </td>
     </tr>

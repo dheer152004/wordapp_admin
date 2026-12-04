@@ -143,13 +143,15 @@ function GlobalSearch() {
             if (event.key === 'Escape') setIsOpen(false);
           }}
           placeholder="Search words and categories..."
+          role="combobox"
           aria-label="Search words and categories"
           aria-expanded={showResults}
           aria-controls="global-search-results"
+          aria-autocomplete="list"
           autoComplete="off"
         />
         {query && (
-          <button type="button" onClick={clearSearch} aria-label="Clear search">
+          <button type="button" onClick={clearSearch} aria-label="Clear search" title="Clear search">
             <X size={15} aria-hidden="true" />
           </button>
         )}

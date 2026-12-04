@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { Lock, LockOpen } from 'lucide-react';
 
 export default function ImageEditor({ file, onConfirm, onCancel }) {
   const canvasRef = useRef(null);
@@ -258,13 +259,14 @@ export default function ImageEditor({ file, onConfirm, onCancel }) {
               <button
                 type="button"
                 title={lockRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'}
+                aria-label={lockRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'}
                 onClick={() => setLockRatio(v => !v)}
                 style={{
                   ...styles.lockBtn,
                   background: lockRatio ? '#4f46e5' : '#e5e7eb',
                 }}
               >
-                {lockRatio ? '🔒' : '🔓'}
+                {lockRatio ? <Lock size={16} aria-hidden="true" /> : <LockOpen size={16} aria-hidden="true" />}
               </button>
 
               <div style={styles.dimBlock}>

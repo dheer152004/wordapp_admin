@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import api from '../services/api';
 import ImageEditor from './ImageEditor';
+import ActionIconButton from './ActionIconButton';
 import { usePersistentState } from '../hooks/usePersistentState';
 
 function Genre() {
@@ -190,18 +192,18 @@ function Genre() {
                 <td>{genre.description ? (genre.description.length > 80 ? genre.description.slice(0,80) + '...' : genre.description) : '-'}</td>
                 <td>{genre.categoryCount}</td>
                 <td>
-                  <button
-                    className="btn btn-sm btn-primary"
+                  <ActionIconButton
+                    icon={Pencil}
+                    label="Edit genre"
+                    className="action-icon-button-primary"
                     onClick={() => openEditModal(genre)}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    className="btn btn-sm btn-danger"
+                  />
+                  <ActionIconButton
+                    icon={Trash2}
+                    label="Delete genre"
+                    className="action-icon-button-danger"
                     onClick={() => handleDelete(genre.id)}
-                  >
-                    Delete
-                  </button>
+                  />
                 </td>
               </tr>
             ))}
@@ -240,8 +242,17 @@ function Genre() {
                   <div style={{ position: 'relative' }}>
                     <img src={croppedPreview} alt="preview" style={{ width: '100%', maxHeight: 180, objectFit: 'cover', borderRadius: 8 }} />
                     <div style={{ marginTop: 8 }}>
-                      <button type="button" onClick={() => rawFile && setShowEditor(true)}>✏️ Re-edit</button>
-                      <button type="button" onClick={() => { setCroppedFile(null); setCroppedPreview(''); }}>🗑 Remove</button>
+                      <ActionIconButton
+                        icon={Pencil}
+                        label="Re-edit image"
+                        onClick={() => rawFile && setShowEditor(true)}
+                      />
+                      <ActionIconButton
+                        icon={Trash2}
+                        label="Remove image"
+                        className="action-icon-button-danger"
+                        onClick={() => { setCroppedFile(null); setCroppedPreview(''); }}
+                      />
                     </div>
                   </div>
                 ) : (

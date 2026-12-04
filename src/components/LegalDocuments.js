@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { RefreshCw } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 
 function LegalDocuments() {
   const [documents, setDocuments] = useState([]);
@@ -31,7 +33,7 @@ function LegalDocuments() {
     <div>
       <div className="card-header" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>Legal Documents</h2>
-        <button className="btn btn-primary" onClick={fetchDocuments}>Refresh</button>
+        <ActionIconButton icon={RefreshCw} label="Refresh legal documents" onClick={fetchDocuments} />
       </div>
 
       <div className="card">

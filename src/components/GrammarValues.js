@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Eye, Pencil, RefreshCw, X } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 
 const emptyForm = {
   languageId: '',
@@ -222,7 +224,7 @@ function GrammarValues() {
                 : `${values.length} value${values.length === 1 ? '' : 's'} configured`}
             </p>
           </div>
-          <button className="btn btn-sm" type="button" onClick={fetchValues} disabled={loading}>Refresh</button>
+          <ActionIconButton icon={RefreshCw} label="Refresh grammar values" onClick={fetchValues} disabled={loading} />
         </div>
         <label style={{ display: 'block', margin: '0 0 16px' }}>
           <span className="visually-hidden">Search grammar values</span>
@@ -247,7 +249,7 @@ function GrammarValues() {
                   <td><strong>{value.displayName || value.name}</strong><small className="grammar-category-name">{value.name}</small></td>
                   <td>{value.description || '—'}</td>
                   <td><span className={`badge ${value.isActive ? 'badge-active' : 'badge-inactive'}`}>{value.isActive ? 'Active' : 'Inactive'}</span></td>
-                  <td className="language-actions"><button className="btn btn-sm btn-primary" type="button" onClick={() => openEditForm(value)}>Edit</button><button className="btn btn-sm" type="button" onClick={() => viewValue(value)}>View details</button></td>
+                  <td className="language-actions"><ActionIconButton icon={Pencil} label="Edit grammar value" className="action-icon-button-primary" onClick={() => openEditForm(value)} /><ActionIconButton icon={Eye} label="View grammar value details" onClick={() => viewValue(value)} /></td>
                 </tr>
               ))}</tbody>
             </table>
@@ -260,7 +262,7 @@ function GrammarValues() {
           <div className="modal-content language-detail-modal" onClick={(event) => event.stopPropagation()}>
             {detailLoading ? <div className="loading">Loading value...</div> : (
               <>
-                <div className="language-detail-heading"><div><div className="languages-kicker">Grammar value details</div><h2>{selectedValue.displayName || selectedValue.name}</h2></div><button className="word-modal-close" type="button" onClick={() => setSelectedValue(null)}>x</button></div>
+                <div className="language-detail-heading"><div><div className="languages-kicker">Grammar value details</div><h2>{selectedValue.displayName || selectedValue.name}</h2></div><ActionIconButton icon={X} label="Close grammar value details" onClick={() => setSelectedValue(null)} /></div>
                 <div className="language-detail-grid">
                   <div><span>Grammar category</span><strong>{selectedValue.grammarCategoryName || selectedValue.grammarCategoryId}</strong></div>
                   <div><span>Language</span><strong>{selectedValue.languageName || selectedValue.languageId}{selectedValue.languageCode ? ` (${selectedValue.languageCode})` : ''}</strong></div>

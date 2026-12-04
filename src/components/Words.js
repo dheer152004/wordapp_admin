@@ -11,6 +11,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { Alert, CircularProgress, Snackbar } from '@mui/material';
+import { Code, Eye, Pencil, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { Link, useLocation } from 'react-router-dom';
 import { useWordReorder } from '../hooks/useWordReorder';
@@ -29,6 +30,7 @@ import {
   searchWords,
 } from '../services/wordCacheService';
 import ImageEditor from './ImageEditor';
+import ActionIconButton from './ActionIconButton';
 import SortableWordRow from './SortableWordRow';
 import WordCard from './WordCard';
 
@@ -1232,7 +1234,7 @@ function Words() {
                 <h3>{editingWord ? 'Edit Word' : 'Add New Word'}</h3>
                 <p>Select a language, then define its word, meaning, and learning content.</p>
               </div>
-              <button type="button" className="word-modal-close" onClick={closeModal}>×</button>
+              <ActionIconButton icon={X} label="Close word form" onClick={closeModal} />
             </div>
             <div className="word-stepper" aria-label="Word form sections">
               {['Basic info', 'Content', 'Media', 'Additional'].map((label, index) => (
@@ -1322,16 +1324,15 @@ function Words() {
                       return (
                         <span className="grammar-selected-chip" key={valueId}>
                           {displayName}
-                          <button
-                            type="button"
-                            aria-label={`Remove ${displayName}`}
+                          <ActionIconButton
+                            icon={X}
+                            label={`Remove ${displayName}`}
+                            className="action-icon-button-danger action-icon-button-compact"
                             onClick={() => setFormData(current => ({
                               ...current,
                               grammarValueIds: current.grammarValueIds.filter(id => Number(id) !== Number(valueId)),
                             }))}
-                          >
-                            ×
-                          </button>
+                          />
                         </span>
                       );
                     })}
@@ -1393,9 +1394,10 @@ function Words() {
                       return (
                         <span key={categoryId} className="selected-category-chip">
                           {category?.name || `Category ${categoryId}`}
-                          <button
-                            type="button"
-                            aria-label={`Remove ${category?.name || `category ${categoryId}`}`}
+                          <ActionIconButton
+                            icon={X}
+                            label={`Remove ${category?.name || `category ${categoryId}`}`}
+                            className="action-icon-button-danger action-icon-button-compact"
                             onClick={() => setFormData(prev => ({
                               ...prev,
                               categoryIds: prev.categoryIds.filter(id => id !== categoryId),
@@ -1403,9 +1405,7 @@ function Words() {
                                 Object.entries(prev.categoryDisplayOrders || {}).filter(([id]) => Number(id) !== categoryId)
                               ),
                             }))}
-                          >
-                            ×
-                          </button>
+                          />
                         </span>
                       );
                     })}
@@ -1495,14 +1495,13 @@ function Words() {
                         <option key={preset.id} value={preset.id}>{preset.name}</option>
                       ))}
                     </select>
-                    <button
-                      type="button"
-                      className="btn"
+                    <ActionIconButton
+                      icon={Trash2}
+                      label="Delete selected preset"
+                      className="action-icon-button-danger"
                       onClick={deleteSelectionPreset}
                       disabled={!selectedSelectionPresetId}
-                    >
-                      Delete selected
-                    </button>
+                    />
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                     <input
@@ -1567,7 +1566,7 @@ function Words() {
                         whiteSpace: 'pre-wrap',
                       }}
                     />
-                    <button type="button" style={styles.btnRemoveExample} onClick={() => setFormData({ ...formData, facts: formData.facts.filter((_, j) => j !== i) })}>&#x2715;</button>
+                    <ActionIconButton icon={X} label={`Remove fact ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData({ ...formData, facts: formData.facts.filter((_, j) => j !== i) })} />
                   </div>
                 ))}
               </div>
@@ -1604,9 +1603,7 @@ function Words() {
                         whiteSpace: 'pre-wrap',
                       }}
                     />
-                    <button type="button"style={styles.btnRemoveExample} onClick={() => setFormData({ ...formData, examples: formData.examples.filter((_, j) => j !== i) })} >
-                      &#x2715;
-                    </button>
+                    <ActionIconButton icon={X} label={`Remove example ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData({ ...formData, examples: formData.examples.filter((_, j) => j !== i) })} />
                   </div>
                 ))}
               </div>
@@ -1651,13 +1648,8 @@ function Words() {
                   <div style={styles.previewWrapper}>
                     <img src={croppedPreview} alt="preview" style={styles.thumbPreview} />
                     <div style={styles.previewActions}>
-                      <button type="button" style={styles.btnReEdit}
-                        onClick={() => rawImageFile && openEditor(rawImageFile)}>
-                        ✏️ Re-edit
-                      </button>
-                      <button type="button" style={styles.btnRemove} onClick={removeCroppedImage}>
-                        🗑 Remove
-                      </button>
+                      <ActionIconButton icon={Pencil} label="Re-edit image" className="action-icon-button-primary" onClick={() => rawImageFile && openEditor(rawImageFile)} />
+                      <ActionIconButton icon={Trash2} label="Remove cropped image" className="action-icon-button-danger" onClick={removeCroppedImage} />
                     </div>
                   </div>
                 ) : (
@@ -1691,10 +1683,10 @@ function Words() {
                         style={{ flex: 1, padding: 6 }}
                         aria-label={`Image ${i + 1} URL`}
                       />
-                      <button type="button" style={styles.btnRemoveExample} onClick={() => setFormData(prev => ({
+                      <ActionIconButton icon={X} label={`Remove image ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData(prev => ({
                         ...prev,
                         imageUrls: prev.imageUrls.filter((_, j) => j !== i),
-                      }))}>&#x2715;</button>
+                      }))} />
                     </div>
                     <MediaCreditsFields
                       credits={image.credits}
@@ -1760,10 +1752,10 @@ function Words() {
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
                       <video src={item.videoUrl} controls style={{ width: 120, maxHeight: 70 }} />
                       <input type="text" value={item.videoUrl} onChange={event => updateMediaItem('videos', i, { videoUrl: event.target.value })} style={{ flex: 1, padding: 6 }} />
-                      <button type="button" style={styles.btnRemoveExample} onClick={() => setFormData(prev => ({
+                      <ActionIconButton icon={X} label={`Remove video ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData(prev => ({
                         ...prev,
                         videos: prev.videos.filter((_, j) => j !== i),
-                      }))}>&#x2715;</button>
+                      }))} />
                     </div>
                     <MediaCreditsFields
                       credits={item.credits}
@@ -1789,10 +1781,10 @@ function Words() {
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
                       <audio src={item.audioUrl} controls style={{ width: 220 }} />
                       <input type="text" value={item.audioUrl} onChange={event => updateMediaItem('audios', i, { audioUrl: event.target.value })} style={{ flex: 1, padding: 6 }} />
-                      <button type="button" style={styles.btnRemoveExample} onClick={() => setFormData(prev => ({
+                      <ActionIconButton icon={X} label={`Remove audio ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData(prev => ({
                         ...prev,
                         audios: prev.audios.filter((_, j) => j !== i),
-                      }))}>&#x2715;</button>
+                      }))} />
                     </div>
                     <MediaCreditsFields
                       credits={item.credits}
@@ -1821,10 +1813,10 @@ function Words() {
                     <div key={`${value}-${i}`} className="related-word-selected">
                       <span>{displayName || `Word ${value}`}</span>
                       <small>ID {value}</small>
-                      <button type="button" className="related-word-remove" onClick={() => setFormData(prev => ({
+                      <ActionIconButton icon={X} className="action-icon-button-danger action-icon-button-compact" label={`Remove ${displayName || `word ${value}`}`} onClick={() => setFormData(prev => ({
                         ...prev,
                         relatedWordIds: prev.relatedWordIds.filter((_, j) => j !== i),
-                      }))} aria-label={`Remove ${displayName || `word ${value}`}`}>×</button>
+                      }))} />
                     </div>
                   );
                 })}
@@ -1879,7 +1871,7 @@ function Words() {
                     <div style={{ display: 'flex', gap: 8 }}>
                       <input type="number" value={item.categoryId} onChange={e => { const updated = [...formData.alsoAppearsIn]; updated[i] = { ...updated[i], categoryId: Number(e.target.value) }; setFormData({ ...formData, alsoAppearsIn: updated }); }} placeholder="CategoryId" style={{ padding: 6, flex: 1 }} />
                       <input type="number" value={item.wordId} onChange={e => { const updated = [...formData.alsoAppearsIn]; updated[i] = { ...updated[i], wordId: Number(e.target.value) }; setFormData({ ...formData, alsoAppearsIn: updated }); }} placeholder="WordId" style={{ padding: 6, flex: 1 }} />
-                      <button type="button" style={styles.btnRemoveExample} onClick={() => setFormData({ ...formData, alsoAppearsIn: formData.alsoAppearsIn.filter((_, j) => j !== i) })}>&#x2715;</button>
+                      <ActionIconButton icon={X} label={`Remove related item ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData({ ...formData, alsoAppearsIn: formData.alsoAppearsIn.filter((_, j) => j !== i) })} />
                     </div>
                     {(item.categoryName || item.word) ? (
                       <div style={{ color: '#6b7280', fontSize: 12 }}>
@@ -1926,12 +1918,10 @@ function Words() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <h3 style={{ margin: 0 }}>Word Details</h3>
                 {viewRaw !== null && (
-                  <button className="btn" type="button" onClick={() => setViewShowRaw(current => !current)}>
-                    {viewShowRaw ? 'Show Details' : 'View Raw JSON'}
-                  </button>
+                  <ActionIconButton icon={viewShowRaw ? Eye : Code} label={viewShowRaw ? 'Show word details' : 'View raw word JSON'} onClick={() => setViewShowRaw(current => !current)} />
                 )}
               </div>
-              <button className="btn" type="button" onClick={() => setShowViewModal(false)}>Close</button>
+              <ActionIconButton icon={X} label="Close word details" onClick={() => setShowViewModal(false)} />
             </div>
             {viewLoading && <p>Loading word details...</p>}
             {!viewLoading && viewWord?.error && (

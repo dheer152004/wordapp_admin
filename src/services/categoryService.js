@@ -85,6 +85,7 @@ const getPaginationMetadata = (data) => {
   return candidates.find(value => (
     value.totalPages != null
     || value.totalCategories != null
+    || value.totalElements != null
     || value.currentPage != null
     || value.pageSize != null
   )) || candidates[0] || {};

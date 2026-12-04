@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Eye, Pencil, RefreshCw, X } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 
 const emptyForm = {
   code: '',
@@ -152,7 +154,7 @@ function Languages() {
       <div className="card languages-card">
         <div className="languages-card-heading">
           <div><h2>Available languages</h2><p>{languages.length} language{languages.length === 1 ? '' : 's'} configured</p></div>
-          <button className="btn btn-sm" type="button" onClick={fetchLanguages} disabled={loading}>Refresh</button>
+          <ActionIconButton icon={RefreshCw} label="Refresh languages" onClick={fetchLanguages} disabled={loading} />
         </div>
         {loading ? <div className="loading">Loading languages...</div> : languages.length === 0 ? <div className="language-empty">No languages configured yet.</div> : (
           <div className="languages-table-wrap">
@@ -166,8 +168,8 @@ function Languages() {
                   <td>{language.grammarName || '—'}</td>
                   <td><span className={`badge ${language.isActive ? 'badge-active' : 'badge-inactive'}`}>{language.isActive ? 'Active' : 'Inactive'}</span></td>
                   <td className="language-actions">
-                    <button className="btn btn-sm btn-primary" type="button" onClick={() => openEditForm(language)}>Edit</button>
-                    <button className="btn btn-sm" type="button" onClick={() => viewLanguage(language)}>View details</button>
+                    <ActionIconButton icon={Pencil} label="Edit language" className="action-icon-button-primary" onClick={() => openEditForm(language)} />
+                    <ActionIconButton icon={Eye} label="View language details" onClick={() => viewLanguage(language)} />
                   </td>
                 </tr>
               ))}</tbody>
@@ -181,7 +183,7 @@ function Languages() {
           <div className="modal-content language-detail-modal" onClick={(event) => event.stopPropagation()}>
             {detailLoading ? <div className="loading">Loading language...</div> : (
               <>
-                <div className="language-detail-heading"><div><div className="languages-kicker">Language details</div><h2>{selectedLanguage.name}</h2></div><button className="word-modal-close" type="button" onClick={() => setSelectedLanguage(null)}>x</button></div>
+                <div className="language-detail-heading"><div><div className="languages-kicker">Language details</div><h2>{selectedLanguage.name}</h2></div><ActionIconButton icon={X} label="Close language details" onClick={() => setSelectedLanguage(null)} /></div>
                 <div className="language-detail-grid">
                   <div><span>Code</span><strong>{selectedLanguage.code}</strong></div>
                   <div><span>Display order</span><strong>{selectedLanguage.displayOrder}</strong></div>

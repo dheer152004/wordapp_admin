@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Ban, ChevronLeft, ChevronRight, ChevronsRight, RefreshCw } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 import './UserSessions.css';
 
 const pageSize = 20;
@@ -175,7 +177,7 @@ function UserSessions() {
           >
             {bulkRevoking ? 'Revoking...' : `Revoke selected${selectedActiveCount ? ` (${selectedActiveCount})` : ''}`}
           </button>
-          <button disabled={loading || bulkRevoking} onClick={loadSessions} type="button">Refresh</button>
+          <ActionIconButton icon={RefreshCw} label="Refresh sessions" disabled={loading || bulkRevoking} onClick={loadSessions} />
         </div>
       </div>
 
@@ -232,13 +234,13 @@ function UserSessions() {
                 <td><span className={`user-session-status ${session.status?.toLowerCase()}`}>{session.status}</span></td>
                 <td className="user-session-action">
                   {session.status === 'ACTIVE' && (
-                    <button
+                    <ActionIconButton
+                      icon={Ban}
+                      label="Revoke session"
+                      className="action-icon-button-danger"
                       disabled={revokingId === session.id || bulkRevoking}
                       onClick={() => revokeSession(session)}
-                      type="button"
-                    >
-                      {revokingId === session.id ? 'Revoking...' : 'Revoke'}
-                    </button>
+                    />
                   )}
                 </td>
               </tr>
@@ -250,16 +252,14 @@ function UserSessions() {
       <footer className="user-sessions-pagination">
         <span>Page {totalPages === 0 ? 0 : page + 1} of {totalPages}</span>
         <div>
-          <button disabled={loading || bulkRevoking || page === 0} onClick={() => setPage((current) => current - 1)} type="button">Previous</button>
-          <button disabled={loading || bulkRevoking || totalPages === 0 || page + 1 >= totalPages} onClick={() => setPage((current) => current + 1)} type="button">Next</button>
-          <button
-            aria-label="Last page"
+          <ActionIconButton icon={ChevronLeft} label="Previous page" disabled={loading || bulkRevoking || page === 0} onClick={() => setPage((current) => current - 1)} />
+          <ActionIconButton icon={ChevronRight} label="Next page" disabled={loading || bulkRevoking || totalPages === 0 || page + 1 >= totalPages} onClick={() => setPage((current) => current + 1)} />
+          <ActionIconButton
+            icon={ChevronsRight}
+            label="Last page"
             disabled={loading || bulkRevoking || totalPages === 0 || page + 1 >= totalPages}
             onClick={() => setPage(totalPages - 1)}
-            type="button"
-          >
-            Last
-          </button>
+          />
         </div>
       </footer>
     </section>

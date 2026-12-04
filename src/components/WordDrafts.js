@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { deleteWordDraft, getWordDrafts, MAX_WORD_DRAFTS } from '../services/wordDraftService';
+import ActionIconButton from './ActionIconButton';
 
 function WordDrafts() {
   const navigate = useNavigate();
@@ -66,16 +68,13 @@ function WordDrafts() {
                     <td>{draft.formData.meaning || '—'}</td>
                     <td>{new Date(draft.updatedAt).toLocaleString()}</td>
                     <td className="language-actions">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-primary"
+                      <ActionIconButton
+                        icon={Pencil}
+                        label="Edit or publish draft"
+                        className="action-icon-button-primary"
                         onClick={() => navigate('/words', { state: { draftId: draft.id } })}
-                      >
-                        Edit / Publish
-                      </button>
-                      <button type="button" className="btn btn-sm" onClick={() => removeDraft(draft.id)}>
-                        Delete
-                      </button>
+                      />
+                      <ActionIconButton icon={Trash2} label="Delete draft" className="action-icon-button-danger" onClick={() => removeDraft(draft.id)} />
                     </td>
                   </tr>
                 ))}

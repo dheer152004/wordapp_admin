@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Pencil, Power, Trash2 } from 'lucide-react';
 import api from '../services/api';
 import { fetchAdminCategories, invalidateCategoryCache } from '../services/categoryService';
+import ActionIconButton from './ActionIconButton';
 
 function AdminCategories() {
   const [categories, setCategories] = useState([]);
@@ -120,13 +122,27 @@ function AdminCategories() {
                   </span>
                 </td>
                 <td>
-                  <button className="btn btn-sm btn-primary" onClick={() => {
-                    setEditingCategory(cat);
-                    setFormData({ name: cat.name, description: cat.description || '', image: null });
-                    setShowModal(true);
-                  }}>Edit</button>
-                  <button className="btn btn-sm btn-warning" onClick={() => toggleStatus(cat.id)}>Toggle</button>
-                  <button className="btn btn-sm btn-danger" onClick={() => handleDelete(cat.id)}>Delete</button>
+                  <ActionIconButton
+                    icon={Pencil}
+                    label="Edit category"
+                    className="action-icon-button-primary"
+                    onClick={() => {
+                      setEditingCategory(cat);
+                      setFormData({ name: cat.name, description: cat.description || '', image: null });
+                      setShowModal(true);
+                    }}
+                  />
+                  <ActionIconButton
+                    icon={Power}
+                    label={cat.isActive ? 'Deactivate category' : 'Activate category'}
+                    onClick={() => toggleStatus(cat.id)}
+                  />
+                  <ActionIconButton
+                    icon={Trash2}
+                    label="Delete category"
+                    className="action-icon-button-danger"
+                    onClick={() => handleDelete(cat.id)}
+                  />
                 </td>
               </tr>
             ))}

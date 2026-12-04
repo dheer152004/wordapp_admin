@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Eye, Pencil, RefreshCw, X } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 
 const emptyForm = {
   languageId: '',
@@ -163,7 +165,7 @@ function GrammarCategory() {
       <div className="card languages-card">
         <div className="languages-card-heading">
           <div><h2>Grammar categories</h2><p>{categories.length} categor{categories.length === 1 ? 'y' : 'ies'} configured</p></div>
-          <button className="btn btn-sm" type="button" onClick={fetchCategories} disabled={loading}>Refresh</button>
+          <ActionIconButton icon={RefreshCw} label="Refresh grammar categories" onClick={fetchCategories} disabled={loading} />
         </div>
         {loading ? <div className="loading">Loading grammar categories...</div> : categories.length === 0 ? <div className="language-empty">No grammar categories configured yet.</div> : (
           <div className="languages-table-wrap">
@@ -176,7 +178,7 @@ function GrammarCategory() {
                   <td><strong>{category.displayName || category.name}</strong><small className="grammar-category-name">{category.name}</small></td>
                   <td>{category.description || '—'}</td>
                   <td><span className={`badge ${category.isActive ? 'badge-active' : 'badge-inactive'}`}>{category.isActive ? 'Active' : 'Inactive'}</span></td>
-                  <td className="language-actions"><button className="btn btn-sm btn-primary" type="button" onClick={() => openEditForm(category)}>Edit</button><button className="btn btn-sm" type="button" onClick={() => viewCategory(category)}>View details</button></td>
+                  <td className="language-actions"><ActionIconButton icon={Pencil} label="Edit grammar category" className="action-icon-button-primary" onClick={() => openEditForm(category)} /><ActionIconButton icon={Eye} label="View grammar category details" onClick={() => viewCategory(category)} /></td>
                 </tr>
               ))}</tbody>
             </table>
@@ -189,7 +191,7 @@ function GrammarCategory() {
           <div className="modal-content language-detail-modal" onClick={(event) => event.stopPropagation()}>
             {detailLoading ? <div className="loading">Loading category...</div> : (
               <>
-                <div className="language-detail-heading"><div><div className="languages-kicker">Grammar category details</div><h2>{selectedCategory.displayName || selectedCategory.name}</h2></div><button className="word-modal-close" type="button" onClick={() => setSelectedCategory(null)}>x</button></div>
+                <div className="language-detail-heading"><div><div className="languages-kicker">Grammar category details</div><h2>{selectedCategory.displayName || selectedCategory.name}</h2></div><ActionIconButton icon={X} label="Close grammar category details" onClick={() => setSelectedCategory(null)} /></div>
                 <div className="language-detail-grid">
                   <div><span>Language</span><strong>{selectedCategory.languageName || selectedCategory.languageId}</strong></div>
                   <div><span>Name</span><strong>{selectedCategory.name}</strong></div>

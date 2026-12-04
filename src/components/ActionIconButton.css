@@ -1,0 +1,68 @@
+.action-icon-button {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #dce3ed;
+  border-radius: 6px;
+  background: #fff;
+  color: #526789;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.action-icon-button:hover:not(:disabled) {
+  border-color: #9abcf3;
+  background: #eaf2ff;
+  color: #1769ed;
+}
+
+.action-icon-button:focus-visible {
+  outline: 2px solid #1769ed;
+  outline-offset: 2px;
+}
+
+.action-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.action-icon-button-danger {
+  border-color: #f0c5c0;
+  color: #a44137;
+}
+
+.action-icon-button-compact {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+}
+
+.action-icon-button-compact > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.action-icon-button-danger:hover:not(:disabled) {
+  border-color: #e5a19a;
+  background: #fff0ee;
+  color: #a44137;
+}
+
+.action-icon-button-primary {
+  border-color: #c6d9fa;
+  color: #1769ed;
+}
+
+.action-icon-button-primary:hover:not(:disabled) {
+  border-color: #9abcf3;
+  background: #eaf2ff;
+  color: #1769ed;
+}
+
+.action-icon-button > svg {
+  flex: 0 0 auto;
+}

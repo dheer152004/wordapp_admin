@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { Eye, Pencil, Save, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { Link } from 'react-router-dom';
 import UserConsents from './UserConsents';
 import { usePersistentState } from '../hooks/usePersistentState';
+import ActionIconButton from './ActionIconButton';
 
 export default function Users() {
   const [users, setUsers] = useState([]);
@@ -198,14 +200,14 @@ export default function Users() {
                             })}
                           </div>
                           <div>
-                            <button onClick={() => saveRoles(u.id)} disabled={savingUserId===u.id} style={{ marginRight: 6 }}>{savingUserId===u.id ? 'Saving…' : 'Save'}</button>
-                            <button onClick={() => { setEditingUserId(null); setEditingRoles([]); }}>Cancel</button>
+                            <ActionIconButton icon={Save} label="Save user roles" disabled={savingUserId===u.id} onClick={() => saveRoles(u.id)} />
+                            <ActionIconButton icon={X} label="Cancel role editing" onClick={() => { setEditingUserId(null); setEditingRoles([]); }} />
                           </div>
                         </div>
                       ) : (
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                          <button onClick={() => startEdit(u)} style={{ marginRight: 8 }}>Edit Roles</button>
-                          <button onClick={() => { setShowConsentsUserId(u.id); }}>View Consents</button>
+                          <ActionIconButton icon={Pencil} label="Edit user roles" className="action-icon-button-primary" onClick={() => startEdit(u)} />
+                          <ActionIconButton icon={Eye} label="View user consents" onClick={() => { setShowConsentsUserId(u.id); }} />
                         </div>
                       )}
                     </td>
@@ -251,12 +253,13 @@ export default function Users() {
                         <td style={{ padding: '10px 12px', borderBottom: '1px solid #f3f4f6' }}>{registration.acceptedDocumentIds || '—'}</td>
                         <td style={{ padding: '10px 12px', borderBottom: '1px solid #f3f4f6' }}>{registration.acceptedFrom || '—'}</td>
                         <td style={{ padding: '10px 12px', borderBottom: '1px solid #f3f4f6' }}>
-                          <button
+                          <ActionIconButton
+                            icon={Trash2}
+                            label="Delete pending registration"
+                            className="action-icon-button-danger"
                             onClick={() => deletePendingRegistration(registration.id)}
                             disabled={deletingPendingId === registration.id}
-                          >
-                            {deletingPendingId === registration.id ? 'Deleting…' : 'Delete'}
-                          </button>
+                          />
                         </td>
                       </tr>
                     ))}

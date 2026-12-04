@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Code, Eye, Pencil, RefreshCw, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { fetchAdminWord, searchWords } from '../services/wordCacheService';
 import WordCard from './WordCard';
+import ActionIconButton from './ActionIconButton';
 
 const extractWordList = (data) => [
   data,
@@ -374,7 +376,7 @@ function WordOfTheDay() {
           <div className="word-of-day-range">
             <label>From<input type="date" value={range.from} onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))} /></label>
             <label>To<input type="date" value={range.to} onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))} /></label>
-            <button className="btn btn-sm" type="button" onClick={fetchEntries} disabled={loading}>Refresh</button>
+            <ActionIconButton icon={RefreshCw} label="Refresh schedule" onClick={fetchEntries} disabled={loading} />
           </div>
         </div>
         {loading ? <div className="loading">Loading schedule...</div> : entries.length === 0 ? (
@@ -392,9 +394,9 @@ function WordOfTheDay() {
                   <td>{formatDateTime(entry.createdAt)}</td>
                   <td>{formatDateTime(entry.updatedAt)}</td>
                   <td className="word-of-day-actions">
-                    <button className="btn btn-sm" type="button" onClick={() => viewWordDetails(entry.wordId)}>View</button>
-                    <button className="btn btn-sm" type="button" onClick={() => startEdit(entry)}>Edit</button>
-                    <button className="btn btn-sm btn-danger" type="button" onClick={() => deleteEntry(entry)}>Delete</button>
+                    <ActionIconButton icon={Eye} label="View scheduled word" onClick={() => viewWordDetails(entry.wordId)} />
+                    <ActionIconButton icon={Pencil} label="Edit scheduled word" className="action-icon-button-primary" onClick={() => startEdit(entry)} />
+                    <ActionIconButton icon={Trash2} label="Delete scheduled word" className="action-icon-button-danger" onClick={() => deleteEntry(entry)} />
                   </td>
                 </tr>
               ))}</tbody>
@@ -410,7 +412,7 @@ function WordOfTheDay() {
               <>
                 <div className="word-of-day-view-heading">
                   <h2>Word details</h2>
-                  <button className="word-modal-close" type="button" aria-label="Close word details" onClick={closeWordView}>×</button>
+                  <ActionIconButton icon={X} label="Close word details" onClick={closeWordView} />
                 </div>
                 <div className="word-of-day-view-error" role="alert">{viewError}</div>
               </>
@@ -419,8 +421,8 @@ function WordOfTheDay() {
                 <div className="word-of-day-view-heading">
                   <h2>Word details</h2>
                   <div className="word-of-day-view-controls">
-                    {viewRaw && <button className="btn btn-sm" type="button" onClick={() => setViewShowRaw((current) => !current)}>{viewShowRaw ? 'Hide Raw' : 'Show Raw'}</button>}
-                    <button className="word-modal-close" type="button" aria-label="Close word details" onClick={closeWordView}>×</button>
+                    {viewRaw && <ActionIconButton icon={Code} label={viewShowRaw ? 'Hide raw word data' : 'Show raw word data'} onClick={() => setViewShowRaw((current) => !current)} />}
+                    <ActionIconButton icon={X} label="Close word details" onClick={closeWordView} />
                   </div>
                 </div>
                 {viewShowRaw && viewRaw ? (

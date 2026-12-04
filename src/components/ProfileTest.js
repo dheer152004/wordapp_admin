@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Trash2 } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 
 function ProfileTest() {
   const [profile, setProfile] = useState(null);
@@ -333,9 +335,7 @@ function ProfileTest() {
             <button type="submit" className="btn btn-primary" disabled={!avatarFile || loading}>
               Upload Avatar
             </button>
-            <button type="button" className="btn btn-danger" onClick={removeAvatar} disabled={loading}>
-              Remove Avatar
-            </button>
+            <ActionIconButton icon={Trash2} label="Remove avatar" className="action-icon-button-danger" onClick={removeAvatar} disabled={loading} />
           </div>
         </form>
       </div>

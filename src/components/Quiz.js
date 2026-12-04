@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { X } from 'lucide-react';
 import api from '../services/api';
+import ActionIconButton from './ActionIconButton';
 
 function Quiz() {
   const [questions, setQuestions] = useState([]);
@@ -76,7 +78,7 @@ function Quiz() {
           <p>Score: {result.score}/{result.totalPossible} ({result.percentage}%)</p>
           <p>XP Earned: {result.xpEarned}</p>
           <p>{result.message}</p>
-          <button className="btn btn-primary" onClick={() => setResult(null)}>Close</button>
+          <ActionIconButton icon={X} label="Close quiz results" onClick={() => setResult(null)} />
         </div>
       )}
 

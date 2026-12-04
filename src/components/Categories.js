@@ -1,10 +1,11 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Ellipsis, Pencil, Plus, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { fetchCategoryPage, invalidateCategoryCache } from '../services/categoryService';
+import ActionIconButton from './ActionIconButton';
 
 const AGE_RATING_OPTIONS = [
   { value: 'ALL', label: 'ALL' },
@@ -814,17 +815,18 @@ function Categories() {
               </span>
 
               <div className="category-actions">
-                <button
-                  type="button"
-                  className="btn btn-sm btn-primary"
+                <ActionIconButton
+                  icon={Plus}
+                  label={`Add word to ${category.name}`}
+                  className="action-icon-button-primary"
                   onClick={() => navigate('/words', {
                     state: { categoryId: category.id, openCreateWord: true },
                   })}
-                >
-                  Add Word
-                </button>
-                <button
-                  className="btn btn-sm btn-primary"
+                />
+                <ActionIconButton
+                  icon={Pencil}
+                  label={`Edit ${category.name}`}
+                  className="action-icon-button-primary"
                   onClick={() => {
                     setEditingCat(category);
 
@@ -840,27 +842,22 @@ function Categories() {
 
                     setShowModal(true);
                   }}
-                >
-                  Edit
-                </button>
+                />
 
-                <button
-                  className="btn btn-sm btn-danger"
+                <ActionIconButton
+                  icon={Trash2}
+                  label={`Delete ${category.name}`}
+                  className="action-icon-button-danger"
                   onClick={() =>
                     handleDelete(category.id)
                   }
-                >
-                  Delete
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm category-more-button"
+                />
+                <ActionIconButton
+                  icon={Ellipsis}
+                  label={`View full details for ${category.name}`}
+                  className="category-more-button"
                   onClick={() => setViewingCategory(category)}
-                  aria-label={`View more details for ${category.name}`}
-                  title="View full category details"
-                >
-                  ...
-                </button>
+                />
               </div>
             </div>
           </div>
@@ -930,13 +927,7 @@ function Categories() {
             <p><strong>Genre:</strong> {viewingCategory.genreName || viewingCategory.genreId || 'Unassigned'}</p>
             <p><strong>Age rating:</strong> {formatAgeRating(viewingCategory.ageRating)}</p>
             <p><strong>Words:</strong> {viewingCategory.wordCount ?? 0}</p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setViewingCategory(null)}
-            >
-              Close
-            </button>
+            <ActionIconButton icon={X} label="Close category details" onClick={() => setViewingCategory(null)} />
           </div>
         </div>
       )}
@@ -1043,9 +1034,9 @@ function Categories() {
                       <div
                         style={s.previewActions}
                       >
-                        <button
-                          type="button"
-                          style={s.btnReEdit}
+                        <ActionIconButton
+                          icon={Pencil}
+                          label="Re-edit image"
                           onClick={(e) => {
                             e.stopPropagation();
 
@@ -1055,20 +1046,17 @@ function Categories() {
                               );
                             }
                           }}
-                        >
-                          ✏️ Re-edit
-                        </button>
+                        />
 
-                        <button
-                          type="button"
-                          style={s.btnRemove}
+                        <ActionIconButton
+                          icon={Trash2}
+                          label="Remove image"
+                          className="action-icon-button-danger"
                           onClick={(e) => {
                             e.stopPropagation();
                             removeImage();
                           }}
-                        >
-                          🗑 Remove
-                        </button>
+                        />
                       </div>
                     </div>
                   </div>
