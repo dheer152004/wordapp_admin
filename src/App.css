@@ -140,6 +140,8 @@ th { background: #f8f9fa; }
 .words-workspace .card-header select { border: 1px solid var(--line); color: var(--ink); background: #fff; }
 .word-modal-content { max-width: 1260px; width: 97vw; max-height: 97vh; background: #f7faff; padding: 0; border: 1px solid #d7e5f8; box-shadow: 0 24px 80px rgba(19, 43, 97, .2); }
 .word-modal-header { background: #fff; padding: 22px 28px 16px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--line); }
+.word-modal-header-actions { display: flex; align-items: center; gap: 8px; }
+.word-json-toggle-button { background: var(--blue) !important; color: #fff !important; border: 0; white-space: nowrap; }
 .word-modal-kicker { color: var(--blue); text-transform: uppercase; letter-spacing: .12em; font-size: 9px; font-weight: 800; }
 .word-modal-header h3 { color: var(--ink); font-size: 22px; margin-top: 5px; }
 .word-modal-header p { color: var(--muted); font-size: 11px; margin-top: 5px; }

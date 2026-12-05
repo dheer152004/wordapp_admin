@@ -246,6 +246,7 @@ function Words() {
   const [formData, setFormData] = useState(() => createEmptyFormData());
   const [jsonData, setJsonData] = useState('');
   const [jsonError, setJsonError] = useState('');
+  const [showJsonEditor, setShowJsonEditor] = useState(true);
   const jsonEditPending = useRef(false);
   const handledCategoryNavigation = useRef(null);
   const handledDraftNavigation = useRef(null);
@@ -933,12 +934,9 @@ function Words() {
     };
   };
 
-  const handleJsonChange = (event) => {
-    const value = event.target.value;
-    setJsonData(value);
-
+  const applyWordJson = () => {
     try {
-      const parsed = JSON.parse(value);
+      const parsed = JSON.parse(jsonData);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new Error('Enter a single word as a JSON object.');
       }
@@ -964,6 +962,10 @@ function Words() {
       jsonEditPending.current = false;
       setJsonError(error instanceof Error ? error.message : 'The JSON could not be applied.');
     }
+  };
+
+  const handleJsonChange = (event) => {
+    setJsonData(event.target.value);
   };
 
   const handleEdit = async (selectedWord) => {
@@ -1278,7 +1280,18 @@ function Words() {
                 <h3>{editingWord ? 'Edit Word' : 'Add New Word'}</h3>
                 <p>Select a language, then define its word, meaning, and learning content.</p>
               </div>
-              <ActionIconButton icon={X} label="Close word form" onClick={closeModal} />
+              <div className="word-modal-header-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary word-json-toggle-button"
+                  aria-expanded={showJsonEditor}
+                  aria-controls="word-json-editor-panel"
+                  onClick={() => setShowJsonEditor(current => !current)}
+                >
+                  {showJsonEditor ? 'Hide JSON' : 'Show JSON'}
+                </button>
+                <ActionIconButton icon={X} label="Close word form" onClick={closeModal} />
+              </div>
             </div>
             <div className="word-stepper" aria-label="Word form sections">
               {['Basic info', 'Content', 'Media', 'Additional'].map((label, index) => (
@@ -1291,20 +1304,25 @@ function Words() {
               ))}
             </div>
             <form onSubmit={handleSubmit} className="word-form">
-              <div className="word-form-json-editor">
-                <label htmlFor="word-json-editor">Word data as JSON</label>
-                <small>Paste a single word object here. Valid JSON fills the form; edits in either view stay synchronized.</small>
-                <textarea
-                  id="word-json-editor"
-                  aria-label="Word data as JSON"
-                  value={jsonData}
-                  onChange={handleJsonChange}
-                  rows={10}
-                  spellCheck="false"
-                  placeholder={'{\n  "languageId": 1,\n  "word": "example",\n  "meaning": "A sample word",\n  "categories": [{ "categoryId": 1 }]\n}'}
-                />
-                {jsonError && <span role="alert">{jsonError}</span>}
-              </div>
+              {showJsonEditor && (
+                <div className="word-form-json-editor" id="word-json-editor-panel">
+                  <label htmlFor="word-json-editor">Word data as JSON</label>
+                  <small>Edit or paste a single word object, then apply it to fill the form. Form edits are reflected here.</small>
+                  <textarea
+                    id="word-json-editor"
+                    aria-label="Word data as JSON"
+                    value={jsonData}
+                    onChange={handleJsonChange}
+                    rows={10}
+                    spellCheck="false"
+                    placeholder={'{\n  "languageId": 1,\n  "word": "example",\n  "meaning": "A sample word",\n  "categories": [{ "categoryId": 1 }]\n}'}
+                  />
+                  <button type="button" className="btn btn-primary" onClick={applyWordJson}>
+                    Apply JSON to form
+                  </button>
+                  {jsonError && <span role="alert">{jsonError}</span>}
+                </div>
+              )}
               {grammarOptionsError && (
                 <div className="word-form-options-error" role="alert">
                   Unable to load language and grammar options: {grammarOptionsError}
