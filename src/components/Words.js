@@ -244,6 +244,9 @@ function Words() {
   const [relatedWordSearchLoading, setRelatedWordSearchLoading] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [formData, setFormData] = useState(() => createEmptyFormData());
+  const [jsonData, setJsonData] = useState('');
+  const [jsonError, setJsonError] = useState('');
+  const jsonEditPending = useRef(false);
   const handledCategoryNavigation = useRef(null);
   const handledDraftNavigation = useRef(null);
   const handledSearchNavigation = useRef(null);
@@ -423,6 +426,14 @@ function Words() {
   useEffect(() => {
     if (!showModal) setGrammarValuesOpen(false);
   }, [showModal]);
+  useEffect(() => {
+    if (!showModal || jsonError) return;
+    if (jsonEditPending.current) {
+      jsonEditPending.current = false;
+      return;
+    }
+    setJsonData(JSON.stringify({ ...formData, wordImage: null }, null, 2));
+  }, [formData, jsonError, showModal]);
   useEffect(() => {
     if (!showModal) return undefined;
     if (!categorySearch.trim()) {
@@ -729,6 +740,8 @@ function Words() {
     setShowModal(false);
     setEditingWord(null);
     setActiveDraftId(null);
+    setJsonError('');
+    jsonEditPending.current = false;
     setCategorySearch('');
     setRelatedWordSearch('');
     setFormData(createEmptyFormData());
@@ -918,6 +931,39 @@ function Words() {
       alsoAppearsIn,
       quizModes: Array.isArray(selectedWord.quizModes) ? selectedWord.quizModes : [],
     };
+  };
+
+  const handleJsonChange = (event) => {
+    const value = event.target.value;
+    setJsonData(value);
+
+    try {
+      const parsed = JSON.parse(value);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Enter a single word as a JSON object.');
+      }
+
+      const normalized = normalizeWordForEdit(parsed, grammarValues);
+      const emptyFormData = createEmptyFormData(
+        normalized.languageId == null ? '' : String(normalized.languageId)
+      );
+      jsonEditPending.current = true;
+      setFormData({
+        ...emptyFormData,
+        ...normalized,
+        languageId: normalized.languageId == null ? '' : String(normalized.languageId),
+        categoryDisplayOrders: parsed.categoryDisplayOrders || normalized.categoryDisplayOrders,
+        wordImageCredits: {
+          ...createEmptyMediaCredits(),
+          ...(parsed.wordImageCredits || {}),
+        },
+        wordDetails: { ...emptyFormData.wordDetails, ...normalized.wordDetails },
+      });
+      setJsonError('');
+    } catch (error) {
+      jsonEditPending.current = false;
+      setJsonError(error instanceof Error ? error.message : 'The JSON could not be applied.');
+    }
   };
 
   const handleEdit = async (selectedWord) => {
@@ -1245,6 +1291,20 @@ function Words() {
               ))}
             </div>
             <form onSubmit={handleSubmit} className="word-form">
+              <div className="word-form-json-editor">
+                <label htmlFor="word-json-editor">Word data as JSON</label>
+                <small>Paste a single word object here. Valid JSON fills the form; edits in either view stay synchronized.</small>
+                <textarea
+                  id="word-json-editor"
+                  aria-label="Word data as JSON"
+                  value={jsonData}
+                  onChange={handleJsonChange}
+                  rows={10}
+                  spellCheck="false"
+                  placeholder={'{\n  "languageId": 1,\n  "word": "example",\n  "meaning": "A sample word",\n  "categories": [{ "categoryId": 1 }]\n}'}
+                />
+                {jsonError && <span role="alert">{jsonError}</span>}
+              </div>
               {grammarOptionsError && (
                 <div className="word-form-options-error" role="alert">
                   Unable to load language and grammar options: {grammarOptionsError}
