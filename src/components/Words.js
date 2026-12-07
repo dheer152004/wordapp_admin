@@ -130,7 +130,7 @@ const MediaCreditsFields = ({ credits, onChange, centered = false }) => {
   };
 
   return (
-    <fieldset style={{
+    <fieldset className="media-credits-fields" style={{
       border: '1px solid #d1d5db',
       borderRadius: 6,
       padding: 8,
@@ -138,13 +138,13 @@ const MediaCreditsFields = ({ credits, onChange, centered = false }) => {
       ...(centered ? { width: 'calc(100% - 32px)', boxSizing: 'border-box' } : {}),
     }}>
       <legend style={{ padding: '0 6px', fontSize: 12, fontWeight: 600 }}>Media credits</legend>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 6 }}>
-        <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>
-          Platform
+      <div className="media-credit-grid">
+        <label className="media-credit-field">
+          <span>Platform</span>
           <select
             value={isPresetPlatform ? credits.platform : 'custom'}
             onChange={handlePlatformChange}
-            style={{ padding: 6 }}
+            style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: 6 }}
           >
             <option value="custom">Other (enter manually)</option>
             {Object.keys(mediaPlatformPresets).map(platform => (
@@ -153,33 +153,34 @@ const MediaCreditsFields = ({ credits, onChange, centered = false }) => {
           </select>
         </label>
         {!isPresetPlatform && (
-          <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>
-            Custom platform
+          <label className="media-credit-field">
+            <span>Custom platform</span>
             <input
               type="text"
               value={credits?.platform || ''}
               onChange={event => onChange('platform', event.target.value)}
-              style={{ padding: 6 }}
+              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: 6 }}
             />
           </label>
         )}
         {mediaCreditFields.map(([key, label]) => (
-          <label key={key} style={{ display: 'grid', gap: 3, fontSize: 12 }}>
-            {label}
+          <label key={key} className="media-credit-field">
+            <span>{label}</span>
             <input
               type="text"
               value={credits?.[key] || ''}
               onChange={event => onChange(key, event.target.value)}
-              style={{ padding: 6 }}
+              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: 6 }}
             />
           </label>
         ))}
       </div>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 12 }}>
+      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 6, width: 'fit-content', marginTop: 8, fontSize: 12 }}>
         <input
           type="checkbox"
           checked={Boolean(credits?.attributionRequired)}
           onChange={event => onChange('attributionRequired', event.target.checked)}
+          style={{ margin: 0 }}
         />
         Attribution required
       </label>
@@ -1264,13 +1265,19 @@ function Words() {
     handleView(wordId);
   }, [handleView, location.key, location.state]);
 
+  const hasMediaEntries = Boolean(
+    croppedFile
+    || formData.imageUrls.length
+    || formData.videos.length
+    || formData.audios.length
+  );
   const stepProgress = [
     Boolean(formData.word.trim()),
     Boolean(formData.meaning.trim()),
     Boolean(formData.grammarValueIds.length),
     Boolean(formData.categoryIds.length),
     Boolean(formData.quizModes.length),
-    Boolean(croppedFile || formData.imageUrls.length || formData.videos.length || formData.audios.length),
+    hasMediaEntries,
   ];
   const activeStep = stepProgress.findIndex(completed => !completed);
   const currentStep = activeStep === -1 ? stepProgress.length - 1 : activeStep;
@@ -1762,28 +1769,25 @@ function Words() {
               {/* ── Quiz Modes ── */}
               <div className="word-form-section" style={{ marginBottom: 8 }}>
                 <div className="word-section-heading"><span className="section-icon">✦</span><div><strong>Quiz modes</strong><small>Choose how learners can practice this word.</small></div></div>
-                <label style={{ display: 'block', marginBottom: 6 }}>Quiz Modes</label>
-                <label style={{ marginRight: 12 }}>
-                  <input type="checkbox" checked={(formData.quizModes||[]).includes('IMAGE')} onChange={e => {
-                    const has = (formData.quizModes||[]).includes('IMAGE');
-                    const updated = has ? (formData.quizModes||[]).filter(m=>m!=='IMAGE') : [...(formData.quizModes||[]),'IMAGE'];
-                    setFormData({ ...formData, quizModes: updated });
-                  }} /> IMAGE
-                </label>
-                <label style={{ marginRight: 12 }}>
-                  <input type="checkbox" checked={(formData.quizModes||[]).includes('TEXT')} onChange={e => {
-                    const has = (formData.quizModes||[]).includes('TEXT');
-                    const updated = has ? (formData.quizModes||[]).filter(m=>m!=='TEXT') : [...(formData.quizModes||[]),'TEXT'];
-                    setFormData({ ...formData, quizModes: updated });
-                  }} /> TEXT
-                </label>
-                <label>
-                  <input type="checkbox" checked={(formData.quizModes||[]).includes('AUDIO')} onChange={e => {
-                    const has = (formData.quizModes||[]).includes('AUDIO');
-                    const updated = has ? (formData.quizModes||[]).filter(m=>m!=='AUDIO') : [...(formData.quizModes||[]),'AUDIO'];
-                    setFormData({ ...formData, quizModes: updated });
-                  }} /> AUDIO
-                </label>
+                <span style={{ display: 'block', marginBottom: 6, color: '#29436f', fontSize: 10, fontWeight: 700 }}>Quiz Modes</span>
+                <div role="group" aria-label="Quiz modes" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+                  {['IMAGE', 'TEXT', 'AUDIO'].map(mode => (
+                    <label key={mode} style={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: 6, margin: 0, cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={(formData.quizModes || []).includes(mode)}
+                        onChange={() => setFormData(current => ({
+                          ...current,
+                          quizModes: (current.quizModes || []).includes(mode)
+                            ? current.quizModes.filter(item => item !== mode)
+                            : [...(current.quizModes || []), mode],
+                        }))}
+                        style={{ width: 14, height: 14, margin: 0 }}
+                      />
+                      {mode}
+                    </label>
+                  ))}
+                </div>
               </div>
 
 
@@ -1818,9 +1822,8 @@ function Words() {
                 )}
               </div>
 
-
-
               {/* ── Image URLs ── */}
+              <div className="word-media-sections">
               <div className="word-form-section word-image-urls-section" style={{ marginBottom: 8 }}>
                 <div className="word-section-heading"><span className="section-icon">▧</span><div><strong>Images</strong><small>Add images to make the word more engaging.</small></div></div>
                 <label style={{ display: 'block', marginBottom: 6 }}>Image URLs</label>
@@ -1976,6 +1979,7 @@ function Words() {
                     <input type="file" accept="audio/*" onChange={e => addUploadedMedia(e, 'audios', 'audioUrl')} style={{ display: 'none' }} />
                   </label>
                 </div>
+              </div>
               </div>
 
               {/* ── Related Word IDs ── */}
