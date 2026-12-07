@@ -62,7 +62,7 @@ body { background: var(--canvas); color: var(--ink); }
 .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 
 .btn { padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; }
-.btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.btn-primary { background: var(--blue); color: white; }
 .btn-danger { background: #dc3545; color: white; }
 .btn-warning { background: #ffc107; color: #333; }
 .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; margin: 0 2px; }
@@ -476,13 +476,14 @@ th { background: #f8f9fa; }
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--blue);
   color: white;
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+  background: #1157cc;
+  box-shadow: 0 2px 8px rgba(23, 105, 237, 0.3);
 }
 
 .btn-danger {

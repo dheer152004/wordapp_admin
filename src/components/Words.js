@@ -743,6 +743,7 @@ function Words() {
     setActiveDraftId(null);
     setJsonError('');
     jsonEditPending.current = false;
+    setShowEditor(false);
     setCategorySearch('');
     setRelatedWordSearch('');
     setFormData(createEmptyFormData());
@@ -970,6 +971,10 @@ function Words() {
 
   const handleEdit = async (selectedWord) => {
     setActiveDraftId(null);
+    setCroppedFile(null);
+    setCroppedPreview('');
+    setRawImageFile(null);
+    setShowEditor(false);
     try {
       const responseData = await fetchAdminWord(selectedWord.id, true);
       const fullWord = extractWordObject(responseData);
@@ -1751,14 +1756,24 @@ function Words() {
                 <label style={{ display: 'block', marginBottom: 6 }}>Image URLs</label>
                 {(formData.imageUrls || []).map((image, i) => (
                   <div key={i} style={{ marginBottom: 10 }}>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
-                      <input
-                        type="text"
-                        value={image.imageUrl}
-                        onChange={event => updateMediaItem('imageUrls', i, { imageUrl: event.target.value })}
-                        style={{ flex: 1, padding: 6 }}
-                        aria-label={`Image ${i + 1} URL`}
-                      />
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6 }}>
+                      {image.imageUrl && (
+                        <img
+                          src={image.imageUrl}
+                          alt={`Preview ${i + 1}`}
+                          style={styles.imageUrlThumbnail}
+                          onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                        />
+                      )}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <input
+                          type="text"
+                          value={image.imageUrl}
+                          onChange={event => updateMediaItem('imageUrls', i, { imageUrl: event.target.value })}
+                          style={{ width: '100%', boxSizing: 'border-box', padding: 6 }}
+                          aria-label={`Image ${i + 1} URL`}
+                        />
+                      </div>
                       <ActionIconButton icon={X} label={`Remove image ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData(prev => ({
                         ...prev,
                         imageUrls: prev.imageUrls.filter((_, j) => j !== i),
@@ -2068,6 +2083,7 @@ const styles = {
   browseLink: { color: '#4f46e5', cursor: 'pointer', textDecoration: 'underline' },
   previewWrapper: { display: 'flex', alignItems: 'center', gap: 12 },
   thumbPreview: { width: 72, height: 72, objectFit: 'cover', borderRadius: 6, border: '2px solid #4f46e5' },
+  imageUrlThumbnail: { width: 72, height: 72, objectFit: 'cover', borderRadius: 6, border: '1px solid #d1d5db', background: '#f3f4f6', flexShrink: 0 },
   previewActions: { display: 'flex', flexDirection: 'column', gap: 6 },
   btnReEdit: { background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 4, padding: '4px 10px', cursor: 'pointer', fontSize: 12 },
   btnRemove: { background: '#ef4444', color: '#fff', border: 'none', borderRadius: 4, padding: '4px 10px', cursor: 'pointer', fontSize: 12 },
