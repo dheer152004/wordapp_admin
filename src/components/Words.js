@@ -1265,10 +1265,12 @@ function Words() {
   }, [handleView, location.key, location.state]);
 
   const stepProgress = [
-    Boolean(formData.languageId && formData.word.trim() && formData.meaning.trim() && formData.categoryIds.length),
-    Boolean(formData.description.trim() || formData.examples.some(Boolean) || formData.facts.some(Boolean)),
+    Boolean(formData.word.trim()),
+    Boolean(formData.meaning.trim()),
+    Boolean(formData.grammarValueIds.length),
+    Boolean(formData.categoryIds.length),
+    Boolean(formData.quizModes.length),
     Boolean(croppedFile || formData.imageUrls.length || formData.videos.length || formData.audios.length),
-    Boolean(formData.relatedWordIds.length || formData.alsoAppearsIn.length || formData.quizModes.length),
   ];
   const activeStep = stepProgress.findIndex(completed => !completed);
   const currentStep = activeStep === -1 ? stepProgress.length - 1 : activeStep;
@@ -1367,12 +1369,12 @@ function Words() {
               </div>
             </div>
             <div className="word-stepper" aria-label="Word form sections">
-              {['Basic info', 'Content', 'Media', 'Additional'].map((label, index) => (
+              {['Word', 'Meaning', 'Grammar values', 'Categories', 'Quiz mode', 'Media'].map((label, index) => (
                 <React.Fragment key={label}>
                   <span className={`${stepProgress[index] ? 'completed' : ''} ${currentStep === index ? 'active' : ''}`}>
                     <b>{stepProgress[index] ? '✓' : index + 1}</b> {label}
                   </span>
-                  {index < 3 && <i className={stepProgress[index] ? 'completed' : ''} />}
+                  {index < stepProgress.length - 1 && <i className={stepProgress[index] ? 'completed' : ''} />}
                 </React.Fragment>
               ))}
             </div>
