@@ -10,7 +10,7 @@ export default function ImageEditor({ file, onConfirm, onCancel }) {
 
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
-  const [lockRatio, setLockRatio] = useState(false);
+  const [lockRatio, setLockRatio] = useState(true);
 
   const [dragging, setDragging] = useState(false);
   const [dragStart, setDragStart] = useState(null);
@@ -27,13 +27,15 @@ export default function ImageEditor({ file, onConfirm, onCancel }) {
     image.onload = () => {
       setImg(image);
 
-      const w = Math.min(image.width, 360);
-      const h = Math.min(image.height, Math.round(w * (2 / 3)));
+      const side = Math.min(image.width, image.height, 360);
 
-      setCropW(w);
-      setCropH(h);
+      setCropW(side);
+      setCropH(side);
 
-      setOffset({ x: 0, y: 0 });
+      setOffset({
+        x: (image.width - side) / 2,
+        y: (image.height - side) / 2,
+      });
     };
 
     image.src = url;
@@ -222,7 +224,11 @@ export default function ImageEditor({ file, onConfirm, onCancel }) {
       <div style={styles.editorBox}>
         <h3 style={styles.editorTitle}>🖼️ Crop & Resize Image</h3>
 
-        <p style={styles.editorHint}>Drag to reposition · Adjust width & height freely</p>
+        <p style={styles.editorHint}>
+          {lockRatio
+            ? 'Drag to reposition · Crop defaults to 1:1 with aspect ratio locked'
+            : 'Drag to reposition · Adjust width & height freely'}
+        </p>
 
         {img ? (
           <>
