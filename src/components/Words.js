@@ -7,11 +7,14 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import {
+  arrayMove,
   SortableContext,
+  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { Alert, CircularProgress, Snackbar } from '@mui/material';
-import { ArrowDownUp, Code, Eye, LoaderCircle, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowDownUp, Code, Eye, GripVertical, LoaderCircle, Pencil, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { Link, useLocation } from 'react-router-dom';
 import { useWordReorder } from '../hooks/useWordReorder';
@@ -83,6 +86,9 @@ const createEmptyMediaCredits = () => ({
 });
 
 const mediaPlatformPresets = {
+  AI_Generated: {
+    platform: 'AI - Generated',
+  },
   Pixabay: {
     platform: 'Pixabay',
     license: 'Pixabay Content License',
@@ -108,7 +114,7 @@ const mediaCreditFields = [
   ['attributionText', 'Attribution text'],
 ];
 
-const MediaCreditsFields = ({ credits, onChange }) => {
+const MediaCreditsFields = ({ credits, onChange, centered = false }) => {
   const isPresetPlatform = Object.prototype.hasOwnProperty.call(mediaPlatformPresets, credits?.platform);
 
   const handlePlatformChange = (event) => {
@@ -124,7 +130,13 @@ const MediaCreditsFields = ({ credits, onChange }) => {
   };
 
   return (
-    <fieldset style={{ border: '1px solid #d1d5db', borderRadius: 6, padding: 8, margin: '6px 0' }}>
+    <fieldset style={{
+      border: '1px solid #d1d5db',
+      borderRadius: 6,
+      padding: 8,
+      margin: centered ? '6px auto' : '6px 0',
+      ...(centered ? { width: 'calc(100% - 32px)', boxSizing: 'border-box' } : {}),
+    }}>
       <legend style={{ padding: '0 6px', fontSize: 12, fontWeight: 600 }}>Media credits</legend>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 6 }}>
         <label style={{ display: 'grid', gap: 3, fontSize: 12 }}>
@@ -172,6 +184,41 @@ const MediaCreditsFields = ({ credits, onChange }) => {
         Attribution required
       </label>
     </fieldset>
+  );
+};
+
+const SortableImageItem = ({ id, index, children }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        ...styles.sortableImageItem,
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.65 : 1,
+      }}
+    >
+      <button
+        type="button"
+        aria-label={`Reorder image ${index + 1}`}
+        title="Drag to reorder image"
+        {...attributes}
+        {...listeners}
+        style={styles.imageDragHandle}
+      >
+        <GripVertical size={18} aria-hidden="true" />
+      </button>
+      <div style={{ flex: 1, minWidth: 0, width: '100%' }}>{children}</div>
+    </div>
   );
 };
 
@@ -540,6 +587,27 @@ function Words() {
 
     reorderWord(Number(active.id), Number(over.id));
   }, [isReordering, reorderWord]);
+
+  const handleImageDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+
+    const fromIndex = Number(String(active.id).replace('word-image-', ''));
+    const toIndex = Number(String(over.id).replace('word-image-', ''));
+    setFormData(prev => {
+      const images = prev.imageUrls || [];
+      if (
+        !Number.isInteger(fromIndex)
+        || !Number.isInteger(toIndex)
+        || fromIndex < 0
+        || toIndex < 0
+        || fromIndex >= images.length
+        || toIndex >= images.length
+      ) {
+        return prev;
+      }
+      return { ...prev, imageUrls: arrayMove(images, fromIndex, toIndex) };
+    });
+  };
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -1754,37 +1822,51 @@ function Words() {
               <div className="word-form-section word-image-urls-section" style={{ marginBottom: 8 }}>
                 <div className="word-section-heading"><span className="section-icon">▧</span><div><strong>Images</strong><small>Add images to make the word more engaging.</small></div></div>
                 <label style={{ display: 'block', marginBottom: 6 }}>Image URLs</label>
-                {(formData.imageUrls || []).map((image, i) => (
-                  <div key={i} style={{ marginBottom: 10 }}>
-                    <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-                      {image.imageUrl && (
-                        <img
-                          src={image.imageUrl}
-                          alt={`Preview ${i + 1}`}
-                          style={styles.imageUrlThumbnail}
-                          onError={(event) => { event.currentTarget.style.display = 'none'; }}
-                        />
-                      )}
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <input
-                          type="text"
-                          value={image.imageUrl}
-                          onChange={event => updateMediaItem('imageUrls', i, { imageUrl: event.target.value })}
-                          style={{ width: '100%', boxSizing: 'border-box', padding: 6 }}
-                          aria-label={`Image ${i + 1} URL`}
-                        />
-                      </div>
-                      <ActionIconButton icon={X} label={`Remove image ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData(prev => ({
-                        ...prev,
-                        imageUrls: prev.imageUrls.filter((_, j) => j !== i),
-                      }))} />
-                    </div>
-                    <MediaCreditsFields
-                      credits={image.credits}
-                      onChange={(key, value) => updateMediaCredits('imageUrls', i, key, value)}
-                    />
-                  </div>
-                ))}
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCorners}
+                  onDragEnd={handleImageDragEnd}
+                >
+                  <SortableContext
+                    items={(formData.imageUrls || []).map((_, i) => `word-image-${i}`)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {(formData.imageUrls || []).map((image, i) => (
+                      <SortableImageItem key={`word-image-${i}`} id={`word-image-${i}`} index={i}>
+                        <div style={{ marginBottom: 10 }}>
+                          <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6, paddingLeft: 32 }}>
+                            {image.imageUrl && (
+                              <img
+                                src={image.imageUrl}
+                                alt={`Preview ${i + 1}`}
+                                style={styles.imageUrlThumbnail}
+                                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                              />
+                            )}
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <input
+                                type="text"
+                                value={image.imageUrl}
+                                onChange={event => updateMediaItem('imageUrls', i, { imageUrl: event.target.value })}
+                                style={{ width: '100%', boxSizing: 'border-box', padding: 6 }}
+                                aria-label={`Image ${i + 1} URL`}
+                              />
+                            </div>
+                            <ActionIconButton icon={X} label={`Remove image ${i + 1}`} className="action-icon-button-danger action-icon-button-compact" onClick={() => setFormData(prev => ({
+                              ...prev,
+                              imageUrls: prev.imageUrls.filter((_, j) => j !== i),
+                            }))} />
+                          </div>
+                          <MediaCreditsFields
+                            credits={image.credits}
+                            onChange={(key, value) => updateMediaCredits('imageUrls', i, key, value)}
+                            centered
+                          />
+                        </div>
+                      </SortableImageItem>
+                    ))}
+                  </SortableContext>
+                </DndContext>
                 {croppedPreview && (
                   <MediaCreditsFields
                     credits={formData.wordImageCredits}
@@ -1792,6 +1874,7 @@ function Words() {
                       ...prev,
                       wordImageCredits: { ...prev.wordImageCredits, [key]: value },
                     }))}
+                    centered
                   />
                 )}
                 <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
@@ -2084,6 +2167,8 @@ const styles = {
   previewWrapper: { display: 'flex', alignItems: 'center', gap: 12 },
   thumbPreview: { width: 72, height: 72, objectFit: 'cover', borderRadius: 6, border: '2px solid #4f46e5' },
   imageUrlThumbnail: { width: 72, height: 72, objectFit: 'cover', borderRadius: 6, border: '1px solid #d1d5db', background: '#f3f4f6', flexShrink: 0 },
+  sortableImageItem: { position: 'relative', display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 10, padding: 6, border: '1px solid #e5e7eb', borderRadius: 6, background: '#fff' },
+  imageDragHandle: { position: 'absolute', top: 6, left: 6, zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 6, border: 'none', background: 'transparent', color: '#6b7280', cursor: 'grab', touchAction: 'none' },
   previewActions: { display: 'flex', flexDirection: 'column', gap: 6 },
   btnReEdit: { background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 4, padding: '4px 10px', cursor: 'pointer', fontSize: 12 },
   btnRemove: { background: '#ef4444', color: '#fff', border: 'none', borderRadius: 4, padding: '4px 10px', cursor: 'pointer', fontSize: 12 },
